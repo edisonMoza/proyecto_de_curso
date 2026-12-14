@@ -1,0 +1,346 @@
+\documentclass[aspectratio=169,9pt]{beamer}
+
+% Codificación y tipografía (compatible con TinyTeX estándar)
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\figurename}{Figura}
+
+% Paleta ejecutiva sobria (azul marino + teal + gris pizarra)
+\definecolor{NavyPrimary}{HTML}{1B365D}
+\definecolor{TealAccent}{HTML}{0D7377}
+\definecolor{SoftBg}{HTML}{F4F7FA}
+\definecolor{HighlightRow}{HTML}{E6F2F5}
+\definecolor{WarnAmber}{HTML}{B45309}
+\definecolor{SlateText}{HTML}{2D3748}
+\definecolor{MutedGray}{HTML}{64748B}
+
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+
+\setbeamercolor{structure}{fg=NavyPrimary}
+\setbeamercolor{frametitle}{fg=white,bg=NavyPrimary}
+\setbeamercolor{title}{fg=white,bg=NavyPrimary}
+\setbeamercolor{subtitle}{fg=SoftBg}
+\setbeamercolor{normal text}{fg=SlateText}
+\setbeamercolor{itemize item}{fg=TealAccent}
+\setbeamercolor{itemize subitem}{fg=NavyPrimary}
+\setbeamercolor{enumerate item}{fg=NavyPrimary}
+\setbeamercolor{block title}{fg=white,bg=NavyPrimary}
+\setbeamercolor{block body}{fg=SlateText,bg=SoftBg}
+\setbeamercolor{block title alerted}{fg=white,bg=WarnAmber}
+\setbeamercolor{block body alerted}{fg=SlateText,bg=SoftBg}
+
+\setbeamertemplate{frametitle}{
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1.2ex,leftskip=0.5cm,rightskip=0.5cm]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle
+  \end{beamercolorbox}
+}
+
+\setbeamertemplate{footline}{
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.78\paperwidth,ht=2.2ex,dp=1ex,leftskip=0.5cm]{author in head/foot}%
+      \color{MutedGray}\scriptsize Pronóstico Probabilístico Semanal de Caudales (CAMELS-PE v2.0) --- \textbf{XGBoost\_Global}
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.22\paperwidth,ht=2.2ex,dp=1ex,rightskip=0.5cm]{date in head/foot}%
+      \hfill\color{MutedGray}\scriptsize \insertframenumber{} / \inserttotalframenumber
+    \end{beamercolorbox}%
+  }%
+  \vskip2pt%
+}
+
+\setbeamertemplate{itemize item}{\scriptsize$\blacksquare$}
+\setbeamertemplate{itemize subitem}{\scriptsize$\triangleright$}
+
+\title[Pronóstico Semanal de Caudales (CAMELS-PE v2.0)]{Pronóstico Probabilístico Semanal de Caudales}
+\subtitle{Dataset CAMELS-PE v2.0 $\cdot$ Modelo Campeón \texttt{XGBoost\_Global} $\cdot$ Validación Anti-Leakage y Test Sellado (2021)}
+\author{Proyecto de Curso --- Forecasting for Data Science}
+\institute{Maestría en Ciencia de Datos}
+\date{Evaluación Multi-Horizonte ($H = 4, 6, 12, 24$ semanas)}
+
+\begin{document}
+
+% ==============================================================================
+% PORTADA
+% ==============================================================================
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \begin{beamercolorbox}[wd=\paperwidth,ht=0.50\paperheight,dp=1em,leftskip=1cm,rightskip=1cm]{title}
+    \vspace{0.9cm}
+    {\LARGE\bfseries \inserttitle\par}
+    \vspace{0.4cm}
+    {\large\color{SoftBg} \insertsubtitle\par}
+    \vspace{0.8cm}
+    \rule{4cm}{1.2pt}\par
+  \end{beamercolorbox}
+  \vspace{0.6cm}
+  \hspace{0.7cm}\begin{minipage}{0.88\textwidth}
+    \textbf{\color{NavyPrimary}Objetivo:} Presentar de forma directa, sintética y verificable los datos empleados, la arquitectura del modelo campeón (\texttt{XGBoost\_Global}), la comparación entre las tres familias evaluadas, los resultados reales fuera de muestra y las garantías técnicas de \textbf{cero fuga de información}.
+    \vspace{0.45cm}
+
+    {\small\color{MutedGray} \insertauthor{} $\cdot$ \insertinstitute{} $\cdot$ \insertdate}
+  \end{minipage}
+\end{frame}
+}
+
+% ==============================================================================
+% LÁMINA 1: DATA EMPLEADA
+% ==============================================================================
+\begin{frame}{1. Data Empleada y Preparación Sin Redundancias}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.54\textwidth}
+      \begin{itemize}\setlength\itemsep{3pt}
+        \item \textbf{Fuente oficial:} \textbf{CAMELS-PE v2.0} (SENAMHI / PISCOp v3.0 / PISCOt v1.2 / SRTM 90m / MapBiomas).
+        \item \textbf{5 cuencas peruanas:}
+          \begin{itemize}\setlength\itemsep{2pt}
+            \item \texttt{PE\_200907} (Racarumi --- Chancay-Lambayeque)
+            \item \texttt{PE\_211408} (Condorcerro --- Santa)
+            \item \texttt{PE\_220205} (Jesus Tunel --- Crisnejas)
+            \item \texttt{PE\_4724A3F6} (El Tigre --- Tumbes)
+            \item \texttt{PE\_47E9177A} (El Ciruelo --- Chira)
+          \end{itemize}
+        \item \textbf{Depuración de redundancias:} se retiraron \texttt{prec\_chirps}, \texttt{prec\_era5land}, \texttt{pet\_pt}, \texttt{pet\_ou} y simuladas (\texttt{flow\_sim*}), conservando \texttt{prec\_pisco} y \texttt{flow\_obs\_m3s} (control QARTOD).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \footnotesize
+      \begin{block}{Frecuencia Semanal Sin Traslape (\texttt{freq="7D"})}
+        \begin{itemize}\setlength\itemsep{1.5pt}
+          \item Bloques estrictos de \textbf{7 días} (lunes--domingo), válidos con $\ge 4/7$ días observados.
+          \item Reduce ruido diario: la curtosis en \texttt{PE\_220205} bajó de \textbf{56.52} a \textbf{13.43}.
+          \item \textbf{Panel \texttt{df\_modelo}:} \textbf{9,325 filas $\times$ 33 columnas} (1,865 semanas/cuenca, \texttt{1986-04-06} $\rightarrow$ \texttt{2021-12-26}).
+          \item \textbf{0\%} nulos en predictores; \textbf{1.91\%} faltantes en el caudal objetivo.
+        \end{itemize}
+      \end{block}
+      \vspace{0.05cm}
+      \begin{block}{Transformación del Target}
+        Entrenar en $\log(1+y)$ redujo el CV en \textbf{-72.0\%}, la asimetría en \textbf{-88.6\%} y la curtosis en \textbf{-97.7\%}. Todas las métricas se evalúan en escala real $\mathbf{m^3/s}$ vía $\exp(\hat{y})-1$.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% LÁMINA 2: CERO FUGAS Y VALIDACIÓN TEMPORAL
+% ==============================================================================
+\begin{frame}{2. Prueba de Cero Fugas y Validación Temporal Correcta}
+  \begin{block}{¿Cómo demostramos cero fuga de información y evaluación en datos no vistos?}
+    Cada transformación, imputación, feature y parámetro de entrenamiento queda estrictamente restringido al pasado ($\le \texttt{origin\_end}$).
+  \end{block}
+  \vspace{0.1cm}
+  \begin{enumerate}\setlength\itemsep{3pt}
+    \item \textbf{Cero escenario \emph{oracle} (sin clima futuro):} \texttt{prec\_pisco}, \texttt{pet\_hs} y \texttt{tmean} son históricos observados. Al predecir el horizonte $h \in \{1,\dots,24\}$ semanas, \texttt{build\_horizon\_features} ciega el futuro (\texttt{NaN}) y aplica \texttt{shift(h)} semanas para anclar cada predictor en $\le \texttt{origin\_end}$.
+    \item \textbf{Imputación y escalado \emph{fit-only-on-train-fold}:} prohibido \texttt{forward fill}. Dentro de cada \emph{fold}, \texttt{KNNImputer(n\_neighbors=5)} y \texttt{StandardScaler} se ajustan solo en \texttt{train}. En validación y test el caudal nunca se imputa ni se puntúa sobre imputados.
+    \item \textbf{Auditoría empírica anti-leakage (Sección 4.4 --- \textcolor{TealAccent}{\textbf{APROBADA}}):} se perturbaron todos los valores futuros ($\ge \texttt{eval\_start}$) asignándoles \textbf{99999.0} y se comprobó igualdad bit a bit (\texttt{np.array\_equal}) en \texttt{X\_train (8019, 60)}, \texttt{y\_train\_fit} y \texttt{X\_eval (120, 60)}.
+    \item \textbf{\emph{Walk-Forward} Expansivo + Embargo + Test Sellado:}
+      \begin{itemize}\setlength\itemsep{2pt}
+        \item \textbf{Validación (\texttt{VAL\_F1..VAL\_F3}):} \texttt{2019-02-03} $\rightarrow$ \texttt{2020-07-12} (3 bloques no solapados de 24 sem; tuning y CQR).
+        \item \textbf{Embargo estricto de 24 semanas ($\ge H_{\max}$):} \texttt{2020-07-19} $\rightarrow$ \texttt{2020-12-27}.
+        \item \textbf{Test sellado (\texttt{TEST\_F1..TEST\_F2}, año 2021):} abierto \textbf{una sola vez} con hiperparámetros congelados.
+      \end{itemize}
+  \end{enumerate}
+\end{frame}
+
+% ==============================================================================
+% LÁMINA 3: GRÁFICO WALK-FORWARD Y EMBARGO
+% ==============================================================================
+\begin{frame}{2B. Esquema Cronológico \emph{Walk-Forward} Expansivo y Embargo}
+  \centering
+  \includegraphics[width=0.94\textwidth,height=0.76\textheight,keepaspectratio]{../reports/figures/fig_5_2_backtesting_walk_forward.png}
+  \vspace{0.15cm}
+  {\footnotesize\color{MutedGray} Ventana expansiva desde 1986, tres bloques de validación (\texttt{VAL\_F1..F3}), embargo estricto de 24 semanas y Test sellado 2021 (\texttt{TEST\_F1..F2}).}
+\end{frame}
+
+% ==============================================================================
+% LÁMINA 4: MODELO SELECCIONADO
+% ==============================================================================
+\begin{frame}{3. Modelo Final Seleccionado: \texttt{XGBoost\_Global}}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Arquitectura Global Conjunta}
+        \begin{itemize}\setlength\itemsep{3pt}
+          \item Entrenado conjuntamente sobre las \textbf{5 cuencas} en GPU CUDA (\texttt{tree\_method="hist"}).
+          \item Aprovecha \textbf{$\sim$8,000+ pares entrenamiento-horizonte} por \emph{fold}, transfiriendo patrones hidrológicos entre cuencas.
+          \item \textbf{60 variables post-preprocesamiento:}
+            \begin{itemize}\setlength\itemsep{1.5pt}
+              \item 22 rezagos y ventanas de caudal en $\log(1+y)$.
+              \item 11 variables climáticas antecedentes (\texttt{shift(h)}).
+              \item 6 armónicos de calendario cíclico.
+              \item 7 atributos topográficos + 6 cobertura MapBiomas + \texttt{horizon} + \texttt{gauge\_id}.
+            \end{itemize}
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Configuración Congelada en Validación}
+        \textbf{Modelo Puntual:}
+        \begin{itemize}\setlength\itemsep{1.5pt}
+          \item \texttt{objective="reg:absoluteerror"}
+          \item \texttt{n\_estimators=200}, \texttt{learning\_rate=0.02}
+          \item \texttt{max\_depth=6}, \texttt{min\_child\_weight=15}
+          \item \texttt{subsample=0.75}, \texttt{colsample\_bytree=0.75}
+          \item \texttt{reg\_alpha=2.0}, \texttt{reg\_lambda=15.0}
+        \end{itemize}
+        \vspace{0.1cm}
+        \textbf{Pronóstico Probabilístico Nativo:}
+        \begin{itemize}\setlength\itemsep{1.5pt}
+          \item 7 modelos \texttt{XGBRegressor} (\texttt{reg:quantileerror}) para \texttt{P05, P10, P25, P50, P75, P90, P95}.
+          \item Genera bandas calibradas al \textbf{80\% (\texttt{[P10, P90]})} y \textbf{90\% (\texttt{[P05, P95]})} directamente en $\text{m}^3/\text{s}$.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% LÁMINA 5: TABLA COMPARATIVA DE RESULTADOS (TEST SELLADO 2021)
+% ==============================================================================
+\begin{frame}{4. Comparación de Modelos y Tabla de Resultados (Test Sellado 2021)}
+  \centering
+  \setlength{\tabcolsep}{3.5pt}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}llrrrrrrrr@{}}
+    \toprule
+    \textbf{Familia} & \textbf{Modelo} & \textbf{MAE} & \textbf{MASE} & \textbf{WAPE\_pooled} & \textbf{NSE\_p} & \textbf{CRPS} & \textbf{Cov. 80\%} & \textbf{Cov. 90\%} & \textbf{Ancho 90\%} \\
+    \midrule
+    \rowcolor{HighlightRow}
+    \textbf{ML Global} & \textbf{\texttt{XGBoost\_Global} ($\star$)} & \textbf{28.60} & \textbf{0.620} & \textbf{37.96\% $\pm$ 5.97\%} & \textbf{0.489} & \textbf{17.91} & \textbf{83.3\%} & \textbf{90.4\%} & \textbf{136.0} \\
+    ML Global & \texttt{RandomForest\_Global} & 29.41 & 0.637 & 39.58\% $\pm$ 8.02\% & 0.504 & 18.78 & 55.8\% & 65.0\% & 65.4 \\
+    ML Indiv & \texttt{XGBoost\_Indiv} & 27.67 & 0.637 & 39.17\% $\pm$ 9.61\% & 0.474 & 16.23 & 75.4\% & 88.7\% & 120.4 \\
+    ML+CQR & \texttt{LightGBMQuantile\_CQR} & --- & --- & --- & --- & 17.54 & 78.8\% & \textbf{90.8\%} & 129.7 \\
+    ML Global & \texttt{LightGBM\_Global} & 29.83 & 0.654 & 40.33\% $\pm$ 8.07\% & 0.462 & 17.67 & 69.1\% & 83.3\% & 107.7 \\
+    Baseline & \texttt{ClimatologiaWOY} & 28.26 & 0.654 & 40.66\% $\pm$ 11.15\% & 0.491 & 17.34 & 79.7\% & 88.2\% & 135.4 \\
+    Estadístico & \texttt{SARIMAX} (armónico) & 37.16 & 0.790 & 47.91\% $\pm$ 8.10\% & 0.231 & 25.11 & 60.2\% & 73.1\% & 67.5 \\
+    Baseline & \texttt{SeasonalNaive52} & 39.82 & 0.862 & 53.11\% $\pm$ 10.11\% & 0.189 & 26.23 & 80.0\% & 94.2\% & 187.3 \\
+    Estadístico & \texttt{ARIMA} & 41.79 & 0.931 & 58.56\% $\pm$ 16.12\% & 0.041 & 39.09 & 96.7\% & 97.9\% & 626.1 \\
+    Baseline & \texttt{Naive} & 44.26 & 0.950 & 59.74\% $\pm$ 14.55\% & 0.039 & 40.43 & 96.2\% & 98.3\% & 594.8 \\
+    \bottomrule
+  \end{tabular}}
+
+  \vspace{0.25cm}
+  \textbf{\footnotesize Desempeño de \texttt{XGBoost\_Global} por horizonte en Test sellado (2021):}
+  \vspace{0.08cm}
+
+  \resizebox{0.92\textwidth}{!}{%
+  \begin{tabular}{@{}lrrrrrrr@{}}
+    \toprule
+    \textbf{Horizonte ($H$)} & \textbf{MAE ($\text{m}^3/\text{s}$)} & \textbf{MASE} & \textbf{WAPE\_pooled} & \textbf{NSE\_pooled} & \textbf{Cov. 80\%} & \textbf{Cov. 90\%} & \textbf{Ancho 90\% ($\text{m}^3/\text{s}$)} \\
+    \midrule
+    \textbf{4 semanas ($\sim$1 mes)} & 24.77 & 0.487 & 34.35\% & 0.110 & 82.5\% & 87.5\% & 85.3 \\
+    \textbf{6 semanas ($\sim$1.5 meses)} & 25.87 & 0.523 & 36.60\% & 0.116 & 85.0\% & 88.3\% & 96.8 \\
+    \textbf{12 semanas (1 trimestre)} & 38.41 & 0.746 & 44.50\% & 0.510 & 82.9\% & 89.7\% & 140.2 \\
+    \textbf{24 semanas (1 semestre)} & 29.10 & 0.626 & 37.96\% & 0.489 & 83.1\% & \textbf{90.3\%} & 137.4 \\
+    \bottomrule
+  \end{tabular}}
+\end{frame}
+
+% ==============================================================================
+% LÁMINA 6: INTERPRETACIÓN DIRECTA DE RESULTADOS
+% ==============================================================================
+\begin{frame}{5. Interpretación Directa de los Resultados}
+  \begin{enumerate}\setlength\itemsep{8pt}
+    \item \textbf{Clara ganancia frente a baselines y modelos estadísticos clásicos:}
+      \begin{itemize}\setlength\itemsep{2pt}
+        \item \texttt{XGBoost\_Global} reduce el \texttt{WAPE\_pooled} de \textbf{59.74\%} (\texttt{Naive}) y \textbf{53.11\%} (\texttt{SeasonalNaive52}) a \textbf{37.96\%}: una mejora relativa de \textbf{-36.5\%} frente a persistencia y \textbf{-28.5\%} frente al estacional anual, superando también a \texttt{SARIMAX} (\textbf{47.91\%}).
+      \end{itemize}
+    \item \textbf{Estabilidad inter-cuenca superior (\texttt{std = 5.97\%}):}
+      \begin{itemize}\setlength\itemsep{2pt}
+        \item El aprendizaje global reduce casi a la mitad la desviación estándar entre las 5 cuencas frente a \texttt{ClimatologiaWOY} (\textbf{11.15\%}) y los modelos individuales (\textbf{9.5\%--10.6\%}), con \texttt{WAPE\_pooled} entre \textbf{30.15\%} (\texttt{PE\_211408}) y \textbf{46.21\%} (\texttt{PE\_220205}).
+      \end{itemize}
+    \item \textbf{Equilibrio óptimo en cuantificación de incertidumbre:}
+      \begin{itemize}\setlength\itemsep{2pt}
+        \item \texttt{ARIMA} (97.9\%) y \texttt{Naive} (98.3\%) logran cobertura alta inflando intervalos a \textbf{595--626 $\text{m}^3/\text{s}$} (inútiles operativamente); \texttt{RandomForest} (65.0\%) subcubre. \texttt{XGBoost\_Global} logra \textbf{90.4\%} de cobertura con \textbf{136.0 $\text{m}^3/\text{s}$} de ancho (a la par de \texttt{LightGBMQuantile\_CQR}: 90.8\% y 129.7 $\text{m}^3/\text{s}$).
+      \end{itemize}
+    \item \textbf{Comportamiento físico realista sin clima futuro:}
+      \begin{itemize}\setlength\itemsep{2pt}
+        \item En régimen normal/bajo ($< P_{90}$) el error es de solo \textbf{18.14 $\text{m}^3/\text{s}$}; en crecidas extremas ($\ge P_{90}$) sube a \textbf{129.08 $\text{m}^3/\text{s}$} al no conocerse tormentas futuras en \texttt{origin\_end}, haciendo indispensables las bandas \texttt{P10--P90} y \texttt{P05--P95}.
+      \end{itemize}
+  \end{enumerate}
+\end{frame}
+
+% ==============================================================================
+% LÁMINA 7: GRÁFICO PALETA WAPE Y COBERTURA 90%
+% ==============================================================================
+\begin{frame}{6A. Ranking de Error (\texttt{WAPE\_pooled}) y Cobertura 90\% en Test (2021)}
+  \centering
+  \includegraphics[width=0.95\textwidth,height=0.78\textheight,keepaspectratio]{../reports/figures/fig_9_1_1_paleta_wape_cobertura90.png}
+  \vspace{0.1cm}
+  {\footnotesize\color{MutedGray} Comparación de precisión (\texttt{WAPE\_pooled}) y cobertura empírica al 90\% para todos los modelos en Test sellado (\texttt{TEST\_F1..F2}).}
+\end{frame}
+
+% ==============================================================================
+% LÁMINA 8: DISPERSIÓN Y FRONTERA EFICIENTE
+% ==============================================================================
+\begin{frame}{6B. Dispersión \texttt{WAPE} vs. \texttt{RMSE} y Frontera Eficiente de Incertidumbre}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{../reports/figures/fig_9_1_1_dispersion_wape_rmse_cov90.png}
+      \par\vspace{0.1cm}{\scriptsize\color{MutedGray} \texttt{WAPE\_pooled} vs. \texttt{RMSE} (tamaño proporcional a cobertura 90\%).}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{../reports/figures/fig_9_1_1_frontera_ancho_cobertura90.png}
+      \par\vspace{0.1cm}{\scriptsize\color{MutedGray} Frontera eficiente: ancho medio del intervalo 90\% vs. cobertura empírica.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% LÁMINA 9: HEATMAP MULTI-HORIZONTE Y SERIE TEST
+% ==============================================================================
+\begin{frame}{6C. Desempeño Multi-Horizonte ($H = 4, 6, 12, 24$) y Bandas en Test (2021)}
+  \centering
+  \includegraphics[width=0.95\textwidth,height=0.78\textheight,keepaspectratio]{../reports/figures/fig_9_1_1_heatmap_horizontes_y_serie_test.png}
+  \vspace{0.1cm}
+  {\footnotesize\color{MutedGray} Evolución del error por horizonte y ejemplo de serie observada vs. predicción puntual y bandas 80\%/90\% en Test 2021.}
+\end{frame}
+
+% ==============================================================================
+% LÁMINA 10: LIMITACIONES Y RIESGOS OPERATIVOS
+% ==============================================================================
+\begin{frame}{7. Limitaciones y Riesgos Operativos}
+  \begin{alertblock}{Condiciones de borde a considerar antes de uso operativo}
+    Los resultados reflejan el escenario causal estricto sin pronóstico meteorológico futuro.
+  \end{alertblock}
+  \vspace{0.1cm}
+  \begin{enumerate}\setlength\itemsep{3.5pt}
+    \item \textbf{Ausencia de pronósticos meteorológicos futuros (NWP):} al operar solo con observaciones hasta \texttt{origin\_end}, las lluvias posteriores no son conocidas; \texttt{WAPE\_pooled} sube de \textbf{34.35\%} ($H=4$) a \textbf{44.50\%} ($H=12$).
+    \item \textbf{Subestimación de picos extremos ($\ge P_{90}$) y no apto para alertas diarias:} el bloque semanal (\texttt{7D}) suaviza picos diarios y \texttt{reg:absoluteerror} en $\log(1+y)$ estima la mediana condicional (\texttt{MAE} sube de \textbf{18.14} a \textbf{129.08 $\text{m}^3/\text{s}$} en crecidas). En eventos extremos debe leerse junto a \texttt{P90--P95}.
+    \item \textbf{No estacionariedad hidroclimática:} años secos anómalos (ej. 2020, caídas de \textbf{-21.6\%} a \textbf{-57.4\%} frente a 1985--2019) desplazan el nivel base y exigen vigilancia continua vía \texttt{PSI} y reentrenamiento.
+    \item \textbf{Heterogeneidad entre cuencas y artefactos fuente:} \texttt{PE\_220205} (menor escala y mayor CV) presenta mayor error relativo (\textbf{46.21\%} vs. \textbf{30.15\%} en \texttt{PE\_211408}); además existen saltos históricos en MapBiomas (1987) y faltantes parciales en \texttt{PE\_4724A3F6} (45/48 semanas en Test).
+    \item \textbf{Auditoría residual pendiente sobre \texttt{XGBoost\_Global}:} las pruebas \texttt{Ljung--Box}, \texttt{Jarque--Bera} y \texttt{ARCH} de la sección 9.2 se ejecutaron inicialmente en \texttt{LightGBM\_Global}; se recomienda replicarlas específicamente en \texttt{XGBoost\_Global} previo a despliegue.
+  \end{enumerate}
+\end{frame}
+
+% ==============================================================================
+% LÁMINA 11: CONCLUSIONES Y HOJA DE RUTA
+% ==============================================================================
+\begin{frame}{8. Conclusiones y Hoja de Ruta a Producción}
+  \begin{enumerate}\setlength\itemsep{8pt}
+    \item \textbf{Validación íntegra y reproducible:} se demostró empíricamente (Sección 4.4) la ausencia de fuga temporal; la evaluación \emph{walk-forward} expansiva con embargo de 24 semanas y Test sellado 2021 garantiza métricas reales sobre datos nunca vistos.
+    \item \textbf{Decisiones técnicas validadas por sensibilidad (Sección 9.3):}
+      \begin{itemize}\setlength\itemsep{2pt}
+        \item Agregación semanal sin traslape (\texttt{freq="7D"}).
+        \item Transformación $\log(1+y)$ (\textbf{-11.6 pp} de \texttt{WAPE\_pooled} frente a escala original).
+        \item Ventana expansiva completa 1986--2021 (\textbf{-9.1 pp} frente a ventana de 10 años).
+      \end{itemize}
+    \item \textbf{Campeón operativo recomendado:} \textbf{\texttt{XGBoost\_Global}} ofrece la mejor combinación de precisión global (\texttt{MASE = 0.620}, \texttt{WAPE\_pooled = 37.96\% $\pm$ 5.97\%}) y calibración probabilística nativa (\textbf{83.3\%} al 80\% y \textbf{90.4\%} al 90\%) para planificación a 4, 6, 12 y 24 semanas.
+    \item \textbf{Siguientes pasos:} activar monitoreo continuo (\texttt{WAPE\_pooled}, cobertura 80\%/90\%, \texttt{PSI}), replicar el diagnóstico residual (9.2) en \texttt{XGBoost\_Global} e integrar pronósticos meteorológicos externos (GFS/ECMWF) en una fase posterior para reducir el error en crecidas ($\ge P_{90}$).
+  \end{enumerate}
+\end{frame}
+
+\end{document}
