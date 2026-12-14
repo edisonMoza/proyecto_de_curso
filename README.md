@@ -1,5 +1,7 @@
 # Proyecto Final Integrador — Pronóstico Probabilístico Semanal de Caudales (`CAMELS-PE v2.0`)
 
+- Estudiante: Edison Marcelo Moza Reyes
+
 Sistema de pronóstico multi-horizonte semanal (`4, 6, 12 y 24` semanas) con bandas de incertidumbre al **80% (`[P10, P90]`)** y **90% (`[P05, P95]`)** sobre **5 cuencas hidrométricas del Perú** derivadas del dataset **CAMELS-PE v2.0** (SENAMHI / Llauca et al.).
 
 ---
