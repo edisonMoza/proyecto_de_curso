@@ -1,0 +1,17 @@
+scope,model,MAE,RMSE,MASE,WAPE_pct,NSE,fit_s,WAPE_pooled_pct,NSE_pooled
+Global,LightGBM_Global,23.234,34.221,0.542,42.008,0.223,0.691,38.47,0.55
+Individual,LightGBM_Indiv,25.097,37.033,0.556,43.103,0.065,0.626,38.77,0.539
+Global,RandomForest_Global,23.909,34.74,0.557,42.473,0.163,2.482,38.71,0.554
+Global,XGBoost_Global,23.874,35.816,0.56,42.848,0.134,0.661,38.93,0.533
+Individual,RandomForest_Indiv,25.0,36.59,0.581,42.539,0.214,0.157,40.14,0.5
+Individual,XGBoost_Indiv,26.129,37.933,0.591,41.754,0.197,0.474,39.93,0.505
+Baseline,ClimatologiaWOY,26.578,38.163,0.605,48.851,-0.342,0.0,42.72,0.477
+Individual,Ridge_Indiv,25.588,37.005,0.618,42.192,0.245,0.003,42.28,0.412
+Individual,SARIMAX,26.81,36.989,0.665,45.748,0.156,0.437,44.21,0.391
+Global,Ridge_Global,30.018,40.573,0.714,52.621,-0.154,0.03,49.37,0.341
+Baseline,SeasonalNaive52,34.779,50.839,0.838,64.099,-1.909,0.0,57.37,0.001
+Baseline,EmpiricalSeasonalNaive_P50,35.047,51.054,0.842,64.554,-1.917,0.0,,
+Individual,SARIMA,41.42,55.31,0.924,61.699,-0.372,0.25,61.96,-0.153
+Baseline,Naive,43.497,57.598,0.967,63.833,-0.481,0.0,64.2,-0.203
+Individual,ARIMA,43.86,57.798,0.974,64.135,-0.502,0.091,65.01,-0.231
+Baseline,MovingAverage4w,44.244,58.172,0.979,66.985,-0.523,0.0,65.87,-0.221

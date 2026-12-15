@@ -1,0 +1,148 @@
+{
+  "timestamp": "2026-12-14T15:13:15",
+  "selected_final_model": "XGBoost_Global",
+  "selected_best_params": {
+    "subsample": 0.75,
+    "reg_lambda": 15.0,
+    "reg_alpha": 2.0,
+    "objective": "reg:absoluteerror",
+    "n_estimators": 200,
+    "min_child_weight": 15,
+    "max_depth": 6,
+    "learning_rate": 0.02,
+    "colsample_bytree": 0.75
+  },
+  "models_dir": "../models",
+  "winner_model_dir": "../models/modelo_ganador",
+  "seed": 42,
+  "dataset_input": "../data/procesado/df_sin_redundancia.parquet",
+  "dataset_sha256": "9855abd3f770c224c83a881b0e212fdb98d9d437b7acbb292e8470f50968e4e1",
+  "freq": "7D",
+  "use_log_target": true,
+  "horizon_max_semanas": 24,
+  "eval_horizons_semanas": [
+    4,
+    6,
+    12,
+    24
+  ],
+  "embargo_semanas": 24,
+  "val_folds": [
+    {
+      "fold": "VAL_F1",
+      "origin_end": "2019-01-27",
+      "eval_start": "2019-02-03",
+      "eval_end": "2019-07-14"
+    },
+    {
+      "fold": "VAL_F2",
+      "origin_end": "2019-07-28",
+      "eval_start": "2019-08-04",
+      "eval_end": "2020-01-12"
+    },
+    {
+      "fold": "VAL_F3",
+      "origin_end": "2020-01-26",
+      "eval_start": "2020-02-02",
+      "eval_end": "2020-07-12"
+    }
+  ],
+  "test_folds": [
+    {
+      "fold": "TEST_F1",
+      "origin_end": "2020-12-27",
+      "eval_start": "2021-01-03",
+      "eval_end": "2021-06-13"
+    },
+    {
+      "fold": "TEST_F2",
+      "origin_end": "2021-06-27",
+      "eval_start": "2021-07-04",
+      "eval_end": "2021-12-12"
+    }
+  ],
+  "best_params": {
+    "Individual__Ridge": {
+      "alpha": 100.0
+    },
+    "Individual__XGBoost": {
+      "subsample": 0.75,
+      "reg_lambda": 5.0,
+      "reg_alpha": 2.0,
+      "objective": "reg:absoluteerror",
+      "n_estimators": 350,
+      "min_child_weight": 15,
+      "max_depth": 4,
+      "learning_rate": 0.02,
+      "colsample_bytree": 0.9
+    },
+    "Individual__LightGBM": {
+      "subsample": 0.75,
+      "reg_lambda": 5.0,
+      "reg_alpha": 0.5,
+      "objective": "regression_l1",
+      "num_leaves": 63,
+      "n_estimators": 350,
+      "min_child_samples": 30,
+      "max_depth": 10,
+      "learning_rate": 0.04,
+      "colsample_bytree": 0.75
+    },
+    "Individual__RandomForest": {
+      "n_estimators": 160,
+      "min_samples_leaf": 20,
+      "max_samples": 0.4,
+      "max_features": "sqrt",
+      "max_depth": 10
+    },
+    "Global__Ridge": {
+      "alpha": 100.0
+    },
+    "Global__XGBoost": {
+      "subsample": 0.75,
+      "reg_lambda": 15.0,
+      "reg_alpha": 2.0,
+      "objective": "reg:absoluteerror",
+      "n_estimators": 200,
+      "min_child_weight": 15,
+      "max_depth": 6,
+      "learning_rate": 0.02,
+      "colsample_bytree": 0.75
+    },
+    "Global__LightGBM": {
+      "subsample": 0.75,
+      "reg_lambda": 5.0,
+      "reg_alpha": 0.0,
+      "objective": "regression",
+      "num_leaves": 15,
+      "n_estimators": 200,
+      "min_child_samples": 30,
+      "max_depth": 10,
+      "learning_rate": 0.07,
+      "colsample_bytree": 0.9
+    },
+    "Global__RandomForest": {
+      "n_estimators": 160,
+      "min_samples_leaf": 20,
+      "max_samples": 0.4,
+      "max_features": 0.4,
+      "max_depth": 10
+    }
+  },
+  "cqr_margins_log1p": {
+    "margin_80": 0.118504,
+    "margin_90": 0.131861
+  },
+  "hardware_and_versions": {
+    "python": "3.11.16",
+    "os": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "xgb_device": "cuda",
+    "lgb_jobs": 4,
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "scikit_learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "xgboost": "2.1.4",
+    "statsmodels": "0.15.0"
+  }
+}

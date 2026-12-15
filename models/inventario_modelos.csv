@@ -1,0 +1,57 @@
+familia,modelo,archivo,tamano_kb,detalle
+Baseline,Baselines_PE_200907,../models/baselines/baselines_PE_200907.joblib,3.89,"Naive, MA4w, SeasonalNaive52, EmpiricalSeasonalNaive, ClimatologiaWOY"
+Baseline,Baselines_PE_211408,../models/baselines/baselines_PE_211408.joblib,3.8,"Naive, MA4w, SeasonalNaive52, EmpiricalSeasonalNaive, ClimatologiaWOY"
+Baseline,Baselines_PE_220205,../models/baselines/baselines_PE_220205.joblib,4.11,"Naive, MA4w, SeasonalNaive52, EmpiricalSeasonalNaive, ClimatologiaWOY"
+Baseline,Baselines_PE_4724A3F6,../models/baselines/baselines_PE_4724A3F6.joblib,4.13,"Naive, MA4w, SeasonalNaive52, EmpiricalSeasonalNaive, ClimatologiaWOY"
+Baseline,Baselines_PE_47E9177A,../models/baselines/baselines_PE_47E9177A.joblib,3.86,"Naive, MA4w, SeasonalNaive52, EmpiricalSeasonalNaive, ClimatologiaWOY"
+Estadístico,ARIMA_PE_200907,../models/estadisticos/ARIMA_PE_200907.joblib,310.54,Ventana=260 sem en log1p(y)
+Estadístico,SARIMA_PE_200907,../models/estadisticos/SARIMA_PE_200907.joblib,505.01,Ventana=260 sem en log1p(y)
+Estadístico,SARIMAX_PE_200907,../models/estadisticos/SARIMAX_PE_200907.joblib,150.5,Ventana=260 sem en log1p(y)
+Estadístico,ARIMA_PE_211408,../models/estadisticos/ARIMA_PE_211408.joblib,529.84,Ventana=260 sem en log1p(y)
+Estadístico,SARIMA_PE_211408,../models/estadisticos/SARIMA_PE_211408.joblib,485.44,Ventana=260 sem en log1p(y)
+Estadístico,SARIMAX_PE_211408,../models/estadisticos/SARIMAX_PE_211408.joblib,155.51,Ventana=260 sem en log1p(y)
+Estadístico,ARIMA_PE_220205,../models/estadisticos/ARIMA_PE_220205.joblib,224.46,Ventana=260 sem en log1p(y)
+Estadístico,SARIMA_PE_220205,../models/estadisticos/SARIMA_PE_220205.joblib,825.96,Ventana=260 sem en log1p(y)
+Estadístico,SARIMAX_PE_220205,../models/estadisticos/SARIMAX_PE_220205.joblib,175.73,Ventana=260 sem en log1p(y)
+Estadístico,ARIMA_PE_4724A3F6,../models/estadisticos/ARIMA_PE_4724A3F6.joblib,437.88,Ventana=260 sem en log1p(y)
+Estadístico,SARIMA_PE_4724A3F6,../models/estadisticos/SARIMA_PE_4724A3F6.joblib,466.19,Ventana=260 sem en log1p(y)
+Estadístico,SARIMAX_PE_4724A3F6,../models/estadisticos/SARIMAX_PE_4724A3F6.joblib,157.38,Ventana=260 sem en log1p(y)
+Estadístico,ARIMA_PE_47E9177A,../models/estadisticos/ARIMA_PE_47E9177A.joblib,403.82,Ventana=260 sem en log1p(y)
+Estadístico,SARIMA_PE_47E9177A,../models/estadisticos/SARIMA_PE_47E9177A.joblib,755.22,Ventana=260 sem en log1p(y)
+Estadístico,SARIMAX_PE_47E9177A,../models/estadisticos/SARIMAX_PE_47E9177A.joblib,192.98,Ventana=260 sem en log1p(y)
+ML Individual,Ridge_Indiv_PE_200907,../models/ml_individual/Ridge_Indiv_PE_200907.joblib,3.43,n_train=16215
+ML Individual,RandomForest_Indiv_PE_200907,../models/ml_individual/RandomForest_Indiv_PE_200907.joblib,1448.62,n_train=16215
+ML Individual,XGBoost_Indiv_PE_200907,../models/ml_individual/XGBoost_Indiv_PE_200907.joblib,155.62,n_train=16215
+ML Individual,LightGBM_Indiv_PE_200907,../models/ml_individual/LightGBM_Indiv_PE_200907.joblib,777.85,n_train=16215
+ML Individual,Ridge_Indiv_PE_211408,../models/ml_individual/Ridge_Indiv_PE_211408.joblib,3.43,n_train=15945
+ML Individual,RandomForest_Indiv_PE_211408,../models/ml_individual/RandomForest_Indiv_PE_211408.joblib,1332.83,n_train=15945
+ML Individual,XGBoost_Indiv_PE_211408,../models/ml_individual/XGBoost_Indiv_PE_211408.joblib,152.69,n_train=15945
+ML Individual,LightGBM_Indiv_PE_211408,../models/ml_individual/LightGBM_Indiv_PE_211408.joblib,771.73,n_train=15945
+ML Individual,Ridge_Indiv_PE_220205,../models/ml_individual/Ridge_Indiv_PE_220205.joblib,3.44,n_train=15783
+ML Individual,RandomForest_Indiv_PE_220205,../models/ml_individual/RandomForest_Indiv_PE_220205.joblib,1448.19,n_train=15783
+ML Individual,XGBoost_Indiv_PE_220205,../models/ml_individual/XGBoost_Indiv_PE_220205.joblib,154.01,n_train=15783
+ML Individual,LightGBM_Indiv_PE_220205,../models/ml_individual/LightGBM_Indiv_PE_220205.joblib,781.21,n_train=15783
+ML Individual,Ridge_Indiv_PE_4724A3F6,../models/ml_individual/Ridge_Indiv_PE_4724A3F6.joblib,3.46,n_train=15783
+ML Individual,RandomForest_Indiv_PE_4724A3F6,../models/ml_individual/RandomForest_Indiv_PE_4724A3F6.joblib,1355.81,n_train=15783
+ML Individual,XGBoost_Indiv_PE_4724A3F6,../models/ml_individual/XGBoost_Indiv_PE_4724A3F6.joblib,154.17,n_train=15783
+ML Individual,LightGBM_Indiv_PE_4724A3F6,../models/ml_individual/LightGBM_Indiv_PE_4724A3F6.joblib,783.68,n_train=15783
+ML Individual,Ridge_Indiv_PE_47E9177A,../models/ml_individual/Ridge_Indiv_PE_47E9177A.joblib,3.44,n_train=15837
+ML Individual,RandomForest_Indiv_PE_47E9177A,../models/ml_individual/RandomForest_Indiv_PE_47E9177A.joblib,1376.32,n_train=15837
+ML Individual,XGBoost_Indiv_PE_47E9177A,../models/ml_individual/XGBoost_Indiv_PE_47E9177A.joblib,154.25,n_train=15837
+ML Individual,LightGBM_Indiv_PE_47E9177A,../models/ml_individual/LightGBM_Indiv_PE_47E9177A.joblib,776.01,n_train=15837
+ML Global,Ridge_Global,../models/ml_global/Ridge_Global.joblib,4.55,n_train=79563
+ML Global,RandomForest_Global,../models/ml_global/RandomForest_Global.joblib,3922.02,n_train=79563
+ML Global,XGBoost_Global,../models/ml_global/XGBoost_Global.joblib,330.39,n_train=79563
+MODELO GANADOR,XGBoost_Global (bundle .joblib),../models/modelo_ganador/xgboost_global_puntual.joblib,330.39,Estimator + ColumnTransformer completo
+MODELO GANADOR,XGBoost_Global (nativo .json),../models/modelo_ganador/xgboost_global_puntual.json,1293.23,Modelo XGBoost portátil GPU/CPU
+MODELO GANADOR,XGBoost_Global_q05 (.json),../models/modelo_ganador/xgboost_global_q_05.json,1073.11,alpha=0.05
+MODELO GANADOR,XGBoost_Global_q10 (.json),../models/modelo_ganador/xgboost_global_q_10.json,1142.96,alpha=0.1
+MODELO GANADOR,XGBoost_Global_q25 (.json),../models/modelo_ganador/xgboost_global_q_25.json,1286.8,alpha=0.25
+MODELO GANADOR,XGBoost_Global_q50 (.json),../models/modelo_ganador/xgboost_global_q_50.json,1275.03,alpha=0.5
+MODELO GANADOR,XGBoost_Global_q75 (.json),../models/modelo_ganador/xgboost_global_q_75.json,1328.62,alpha=0.75
+MODELO GANADOR,XGBoost_Global_q90 (.json),../models/modelo_ganador/xgboost_global_q_90.json,1193.63,alpha=0.9
+MODELO GANADOR,XGBoost_Global_q95 (.json),../models/modelo_ganador/xgboost_global_q_95.json,1050.98,alpha=0.95
+MODELO GANADOR,XGBoost_Global_Quantiles (.joblib),../models/modelo_ganador/xgboost_global_cuantiles.joblib,2135.27,7 cuantiles P05..P95 + preprocesador
+MODELO GANADOR,metadata_modelo_ganador.json,../models/modelo_ganador/metadata_modelo_ganador.json,2.13,"Contrato, parámetros y métricas Test"
+ML Global,LightGBM_Global,../models/ml_global/LightGBM_Global.joblib,117.18,n_train=79563
+ML Global + CQR,LightGBMQuantile_CQR,../models/ml_global/LightGBMQuantile_CQR_Global.joblib,776.13,7 cuantiles + CQR_MARGIN_80/90

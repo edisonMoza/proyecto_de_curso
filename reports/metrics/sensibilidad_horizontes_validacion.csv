@@ -1,0 +1,13 @@
+H_semanas,model,MAE,RMSE,MASE,WAPE_pooled_pct,NSE_pooled
+4,Base: log1p(y) + Expansiva,21.241,31.037,0.448,35.68,0.48
+4,Sens_1: y original + Expansiva,28.297,40.173,0.698,64.73,-0.574
+4,Sens_2: log1p(y) + Deslizante 10a,26.816,38.626,0.543,41.13,0.285
+6,Base: log1p(y) + Expansiva,28.263,42.281,0.639,43.07,0.491
+6,Sens_1: y original + Expansiva,32.624,45.297,0.807,56.91,0.349
+6,Sens_2: log1p(y) + Deslizante 10a,34.988,51.676,0.777,50.49,0.305
+12,Base: log1p(y) + Expansiva,28.489,42.688,0.671,38.26,0.564
+12,Sens_1: y original + Expansiva,40.066,54.785,0.904,51.61,0.355
+12,Sens_2: log1p(y) + Deslizante 10a,37.808,56.091,0.897,49.21,0.31
+24,Base: log1p(y) + Expansiva,23.234,36.191,0.541,38.47,0.55
+24,Sens_1: y original + Expansiva,30.912,44.475,0.694,50.04,0.363
+24,Sens_2: log1p(y) + Deslizante 10a,29.327,45.062,0.689,47.6,0.322

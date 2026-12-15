@@ -1,3 +1,6 @@
-/reports
-/data
-/models
+*.zip
+/data/CAMELS-PE_v2.0/CAMELS-PE/04_geospatial/by_catchment/
+/data/CAMELS-PE_v2.0/CAMELS-PE/03_timeseries/by_catchment/
+/data/CAMELS-PE_v2.0/CAMELS-PE/01_metadata/
+/data/CAMELS-PE_v2.0/CAMELS-PE/03_timeseries/timeseries.csv
+/data/CAMELS-PE_v2.0/CAMELS-PE/04_geospatial/camels_pe_catchments.gpkg
